@@ -53,6 +53,8 @@ app.use('/api/certificates', certificateRoutes);
 app.use('/api/assignments', assignmentRoutes);
 app.use('/api/grades', gradebookRoutes);
 app.use('/api/submissions', submissionRoutes);
+app.use('/api/coding-assessments', require('./routes/codingAssessmentRoutes'));
+app.use('/api/course-assistant', require('./routes/courseAssistantRoutes'));
 app.use('/api/userpointss', userPointsRoutes);
 
 app.get('/', (req, res) => {

@@ -2,11 +2,13 @@
 import { useEffect, useState, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { ChevronLeft, FileText, Link as LinkIcon, Menu, X, CheckCircle, PlayCircle, Lock, Upload, Loader2, Trophy } from "lucide-react";
+import { ChevronLeft, Code2, FileText, Link as LinkIcon, Menu, X, CheckCircle, PlayCircle, Lock, Upload, Loader2, Trophy } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { auth, storage } from "@/lib/firebase";
 import { CertificateCard } from "@/components/gamification/CertificateCard";
 import { useToast } from "@/components/ui/use-toast";
+import CodingAssessment from "@/components/courses/CodingAssessment";
+import type { CodingAssessment as CodingDefinition } from "@/types/coding-assessment";
 
 interface ChapterResource {
     id: string;
@@ -23,6 +25,7 @@ export interface ChapterAssessment {
 }
 
 interface ChapterContent {
+    codingAssessment?: CodingDefinition;
     editorData: any;
     resources: ChapterResource[];
     mcqSection?: {
@@ -88,11 +91,14 @@ export default function LearnPage() {
     const [assessmentFile, setAssessmentFile] = useState<File | null>(null);
     const [assessmentSubmitting, setAssessmentSubmitting] = useState(false);
     const [currentSubmission, setCurrentSubmission] = useState<any>(null);
+    const [codingPassedChapter, setCodingPassedChapter] = useState<string | null>(null);
 
     const editorInstanceRef = useRef<any>(null);
 
     const activeModule = course?.modules?.find(m => m.id === activeModuleId);
     const activeChapter = activeModule?.chapters?.find(c => c.id === activeChapterId);
+    const codingRequired = Boolean(activeChapter?.content?.codingAssessment);
+    const codingPassed = !codingRequired || codingPassedChapter === activeChapterId;
 
     useEffect(() => {
         const fetchCourse = async () => {
@@ -104,10 +110,11 @@ export default function LearnPage() {
                     setCourse(data);
                     // Set initial active chapter if available
                     if (data.modules && data.modules.length > 0) {
-                        const firstModule = data.modules[0];
+                        const requestedChapterId = new URLSearchParams(window.location.search).get('chapterId');
+                        const firstModule = data.modules.find((module: Module) => module.chapters?.some(chapter => chapter.id === requestedChapterId)) || data.modules[0];
                         setActiveModuleId(firstModule.id);
                         if (firstModule.chapters && firstModule.chapters.length > 0) {
-                            setActiveChapterId(firstModule.chapters[0].id);
+                            setActiveChapterId(firstModule.chapters.find((chapter: Chapter) => chapter.id === requestedChapterId)?.id || firstModule.chapters[0].id);
                         }
                     }
                 } else {
@@ -192,6 +199,7 @@ export default function LearnPage() {
 
     const markAsComplete = async () => {
         if (!activeChapterId || !user) return;
+        if (!codingPassed) return;
         if (completedChapters.includes(activeChapterId)) return;
 
         const newCompleted = [...completedChapters, activeChapterId];
@@ -296,7 +304,7 @@ export default function LearnPage() {
         const passingScoreAssessment = activeChapter.content?.assessmentSection?.passingScore || 70;
         const hasUnpassedAssessment = activeChapter.content?.assessmentSection && (!currentSubmission || !currentSubmission.graded || currentSubmission.score < passingScoreAssessment);
 
-        if (passed && !completedChapters.includes(activeChapterId) && !hasUnpassedAssessment) {
+        if (passed && codingPassed && !completedChapters.includes(activeChapterId) && !hasUnpassedAssessment) {
             await markAsComplete(); // Mark as complete
         }
     };
@@ -386,6 +394,7 @@ export default function LearnPage() {
     const nextChapter = getNextChapter();
 
     const handleNext = async () => {
+        if (!codingPassed) return;
         if (!completedChapters.includes(activeChapterId!)) {
             await markAsComplete();
         }
@@ -397,6 +406,7 @@ export default function LearnPage() {
     };
 
     const handleFinishCourseClick = async () => {
+        if (!codingPassed) return;
         if (!completedChapters.includes(activeChapterId!)) {
             await markAsComplete();
         }
@@ -516,11 +526,11 @@ export default function LearnPage() {
         const quizDone = !quizNeeded || quizPassed || completedQuizzes.includes(activeChapterId);
         const assessmentDone = !assessmentNeeded || !!currentSubmission;
 
-        if (quizDone && assessmentDone) {
+        if (quizDone && assessmentDone && codingPassed) {
             console.log(`[Progress] Auto-completing chapter ${activeChapterId}`);
             markAsComplete();
         }
-    }, [activeChapterId, quizPassed, completedQuizzes, currentSubmission, completedChapters, activeChapter, user]);
+    }, [activeChapterId, quizPassed, completedQuizzes, currentSubmission, completedChapters, activeChapter, user, codingPassed]);
 
     if (loading) {
         return (
@@ -555,6 +565,17 @@ export default function LearnPage() {
                         </div>
                     </div>
                 </div>
+                <Link
+                    href="/dashboard/playground"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mr-2 inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-teal-700 hover:bg-teal-50"
+                >
+                    <Code2 size={18} aria-hidden="true" />
+                    <span className="hidden sm:inline">Code Playground</span>
+                    <span className="sr-only sm:hidden">Code Playground</span>
+                    <span className="sr-only"> (opens in a new tab)</span>
+                </Link>
                 <button
                     onClick={() => setSidebarOpen(!sidebarOpen)}
                     className="md:hidden p-2 hover:bg-slate-100 rounded-full text-slate-500"
@@ -682,6 +703,10 @@ export default function LearnPage() {
                                 </div>
 
                                 <div id="read-only-editor" className="prose max-w-none prose-slate prose-lg mb-12"></div>
+                                {activeChapter.content?.codingAssessment && user && (
+                                    <CodingAssessment key={`${courseId}:${activeChapter.id}:${activeChapter.content.codingAssessment.revision}`} courseId={courseId} chapterId={activeChapter.id}
+                                        assessment={activeChapter.content.codingAssessment} onPassed={setCodingPassedChapter} />
+                                )}
 
                                 {/* Resources Section */}
                                 {activeChapter.content?.resources && activeChapter.content.resources.length > 0 && (
@@ -884,6 +909,7 @@ export default function LearnPage() {
 
                                 {/* Bottom Navigation */}
                                 <div className="mt-16 pt-8 border-t border-slate-200">
+                                    {!codingPassed && <p className="mb-4 text-sm text-slate-600">Pass the coding assessment to complete this chapter and continue.</p>}
                                     {nextChapter ? (
                                         <div className="flex justify-end">
                                             {((completedChapters.includes(activeChapter.id) || (!activeChapter.content?.mcqSection || quizPassed || completedQuizzes.includes(activeChapter.id))) && 
@@ -891,7 +917,8 @@ export default function LearnPage() {
                                             ) && (
                                                 <button
                                                     onClick={handleNext}
-                                                    className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium flex items-center gap-2"
+                                                    disabled={!codingPassed}
+                                                    className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium flex items-center gap-2 disabled:opacity-50"
                                                 >
                                                     Next: {nextChapter.title}
                                                     <ChevronLeft size={20} className="rotate-180" />
@@ -902,7 +929,8 @@ export default function LearnPage() {
                                         <div className="flex justify-end">
                                             <button
                                                 onClick={handleFinishCourseClick}
-                                                className="px-6 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition font-medium flex items-center gap-2 shadow-lg"
+                                                disabled={!codingPassed}
+                                                className="px-6 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition font-medium flex items-center gap-2 shadow-lg disabled:opacity-50"
                                             >
                                                 Finish Course
                                                 <CheckCircle size={20} />

@@ -9,6 +9,9 @@ exports.upsertGrade = async (req, res) => {
         if (!assignmentId || !userId || score === undefined) {
              return res.status(400).json({ message: 'assignmentId, userId, and score are required' });
         }
+        if (assignmentId.startsWith('coding_')) {
+            return res.status(403).json({ message: 'Coding grades are calculated by the assessment runner.' });
+        }
         console.log(`[Gradebook] Grading user ${userId} for assignment ${assignmentId}`);
 
         const gradeId = `${userId}_${assignmentId}`;

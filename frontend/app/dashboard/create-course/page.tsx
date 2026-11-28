@@ -56,12 +56,15 @@ function CreateCourseContent() {
 
     // Load Draft Data
     useEffect(() => {
-        if (courseIdParam) {
+        if (courseIdParam && user) {
             setCourseId(courseIdParam);
             const fetchCourse = async () => {
                 try {
                     setLoading(true);
-                    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/courses/${courseIdParam}`);
+                    const token = await auth.currentUser?.getIdToken();
+                    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/courses/${courseIdParam}/authoring`, {
+                        headers: { Authorization: `Bearer ${token}` }
+                    });
                     if (res.ok) {
                         const data = await res.json();
                         setTitle(data.title || "");
@@ -101,7 +104,7 @@ function CreateCourseContent() {
             };
             fetchCourse();
         }
-    }, [courseIdParam]);
+    }, [courseIdParam, user]);
 
     // Attachment UI State
     const [newAttachmentType, setNewAttachmentType] = useState<'file' | 'url'>('file');
@@ -245,7 +248,8 @@ function CreateCourseContent() {
                 }
             } else {
                 console.error("Failed to save course");
-                alert("Failed to save course");
+                const error = await res.json().catch(() => null);
+                alert(error?.message || "Failed to save course");
             }
         } catch (error) {
             console.error("Error saving course:", error);

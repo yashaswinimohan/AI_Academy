@@ -77,6 +77,17 @@ exports.updateProgress = async (req, res) => {
         };
 
         if (chapterId) {
+            if (isCompleted) {
+                const courseDoc = await db.collection('courses').doc(courseId).get();
+                const chapter = (courseDoc.data()?.modules || []).flatMap(module => module.chapters || []).find(item => item.id === chapterId);
+                if (!chapter) return res.status(404).json({ message: 'Chapter not found' });
+                if (chapter.content?.codingAssessment) {
+                    const attempt = await db.collection('courses').doc(courseId).collection('codingAssessments').doc(chapterId)
+                        .collection('submissions').doc(userId).get();
+                    if (!attempt.exists || !attempt.data().passed || attempt.data().revision !== chapter.content.codingAssessment.revision)
+                        return res.status(403).json({ message: 'Pass the coding assessment before completing this chapter.' });
+                }
+            }
             let completedChapters = data.completedChapters || [];
             if (isCompleted) {
                 if (!completedChapters.includes(chapterId)) {

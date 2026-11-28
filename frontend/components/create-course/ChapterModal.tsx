@@ -3,6 +3,8 @@ import { useState, useEffect, useRef } from "react";
 import { X, Upload, Link as LinkIcon, FileText, Loader2, Plus, Trash2 } from "lucide-react";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { storage } from "@/lib/firebase";
+import CodingAssessmentForm, { codingValidationError } from "./CodingAssessmentForm";
+import type { CodingAssessment } from "@/types/coding-assessment";
 
 export interface ChapterResource {
     id: string;
@@ -19,6 +21,7 @@ export interface ChapterAssessment {
 }
 
 export interface ChapterContent {
+    codingAssessment?: CodingAssessment;
     editorData: any; // Editor.js JSON data
     resources: ChapterResource[];
     mcqSection?: {
@@ -56,7 +59,9 @@ export default function ChapterModal({ isOpen, onClose, onSave, initialData }: C
     const [assessmentPassingScore, setAssessmentPassingScore] = useState(initialData?.content?.assessmentSection?.passingScore || 70);
     const [assessmentResources, setAssessmentResources] = useState<ChapterResource[]>(initialData?.content?.assessmentSection?.resources || []);
 
-    const [activeTab, setActiveTab] = useState<'content' | 'mcq' | 'assessment'>('content');
+    const [activeTab, setActiveTab] = useState<'content' | 'mcq' | 'assessment' | 'coding'>('content');
+    const [codingAssessment, setCodingAssessment] = useState<CodingAssessment | undefined>(initialData?.content?.codingAssessment);
+    const [saveError, setSaveError] = useState<string | null>(null);
     const [uploaderTarget, setUploaderTarget] = useState<'content' | 'assessment'>('content');
 
     // Editor State
@@ -249,12 +254,16 @@ export default function ChapterModal({ isOpen, onClose, onSave, initialData }: C
 
     const handleSave = async () => {
         if (!title || !editorInstanceRef.current) return;
+        const codingError = codingValidationError(codingAssessment);
+        if (codingError) { setSaveError(codingError); setActiveTab('coding'); return; }
+        setSaveError(null);
 
         try {
             const savedData = await editorInstanceRef.current.save();
             onSave({
                 title,
                 content: {
+                    codingAssessment,
                     editorData: savedData,
                     resources,
                     mcqSection: mcqQuestions.length > 0 ? {
@@ -373,7 +382,11 @@ export default function ChapterModal({ isOpen, onClose, onSave, initialData }: C
                 <div className="max-w-4xl mx-auto py-12 px-8">
 
                     {/* Tabs */}
-                    <div className="flex gap-4 mb-6 border-b border-slate-200">
+                    {saveError && <p role="alert" className="mb-4 text-sm text-red-700">{saveError}</p>}
+                    <div className="flex flex-wrap gap-4 mb-6 border-b border-slate-200">
+                        <button type="button" onClick={() => setActiveTab('coding')} className={`pb-2 px-4 font-medium ${activeTab === 'coding' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-slate-500'}`}>
+                            Coding Assessment
+                        </button>
                         <button
                             onClick={() => { setActiveTab('content'); setUploaderTarget('content'); }}
                             className={`pb-2 px-4 font-medium transition ${activeTab === 'content' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-slate-500 hover:text-slate-700'}`}
@@ -394,6 +407,7 @@ export default function ChapterModal({ isOpen, onClose, onSave, initialData }: C
                         </button>
                     </div>
 
+                    {activeTab === 'coding' && <CodingAssessmentForm value={codingAssessment} onChange={setCodingAssessment} />}
                     <div className={activeTab === 'content' ? 'block' : 'hidden'}>
                         {/* Resource Toolbar */}
                         <div className="mb-8">

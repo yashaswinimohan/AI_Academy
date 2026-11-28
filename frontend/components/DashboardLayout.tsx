@@ -10,6 +10,7 @@ import { User } from "firebase/auth";
 import {
     LayoutGrid,
     BookOpen,
+    Code2,
     Briefcase,
     Sparkles,
     Trophy,
@@ -120,6 +121,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
 
+                            <SidebarMenuItem>
+                                <SidebarMenuButton asChild isActive={isActive('/dashboard/playground')} tooltip="Code Playground" className="h-12 rounded-xl data-[active=true]:bg-teal-50 data-[active=true]:text-teal-700 text-slate-600 hover:bg-slate-50">
+                                    <Link href="/dashboard/playground" className="text-[15px] font-medium">
+                                        <Code2 className="size-5 mr-3" />
+                                        <span>Code Playground</span>
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
                             <SidebarMenuItem>
                                 <SidebarMenuButton asChild isActive={pathname === '/dashboard/profile'} tooltip="Profile" className="h-12 rounded-xl data-[active=true]:bg-teal-50 data-[active=true]:text-teal-700 text-slate-600 hover:bg-slate-50">
                                     <Link href="/dashboard/profile" className="text-[15px] font-medium">

@@ -44,6 +44,7 @@ project-aivra-firebase-adminsdk-fbsvc-3844a0ef19.json
 !.eslintrc.json
 !firebase.json
 !.firebaserc
+!examples/courses/python-playground-course.json
 
 # IDEs
 .vscode/

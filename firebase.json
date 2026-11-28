@@ -1,4 +1,12 @@
 {
+  "apphosting": [
+    {
+      "backendId": "aivra-frontend",
+      "rootDir": "frontend",
+      "alwaysDeployFromSource": true,
+      "ignore": ["node_modules", ".git", ".next", "backend", "tmp", "output", "examples", "*.pdf", "*.docx", "*.json", "!package.json", "!package-lock.json", "!tsconfig.json", "!jsconfig.json", "!firebase.json", ".env*", "*.log"]
+    }
+  ],
   "functions": [
     {
       "source": "backend",

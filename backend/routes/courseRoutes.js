@@ -6,6 +6,7 @@ const requireRole = require('../middleware/roleMiddleware');
 
 // Public routes (if any)
 router.get('/', courseController.getAllCourses);
+router.get('/:id/authoring', verifyToken, requireRole('professor'), courseController.getCourseForAuthoring);
 router.get('/:id', courseController.getCourseById);
 
 // Protected routes

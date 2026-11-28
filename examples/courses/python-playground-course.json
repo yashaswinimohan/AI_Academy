@@ -1,0 +1,251 @@
+{
+  "title": "Python Basics with Code Playground",
+  "description": "A beginner-friendly Python course with a coding assessment. Complete starter code, run example tests, and pass all required tests for automatic grading.",
+  "duration": {
+    "value": 1,
+    "unit": "hours"
+  },
+  "seats": 0,
+  "startDate": null,
+  "level": "Beginner",
+  "domain": "Development",
+  "tags": [
+    "Python",
+    "Beginner",
+    "Hands-on",
+    "Code Playground"
+  ],
+  "status": "draft",
+  "attachments": [],
+  "certificate": null,
+  "modules": [
+    {
+      "id": "python-playground-basics",
+      "title": "Getting started with Python",
+      "description": "Run, modify, and debug Python programs in the browser.",
+      "chapters": [
+        {
+          "id": "python-first-run",
+          "title": "Set up the playground and run your first program",
+          "content": {
+            "editorData": {
+              "version": "2.31.0",
+              "blocks": [
+                {
+                  "type": "header",
+                  "data": {
+                    "text": "What you will learn",
+                    "level": 2
+                  }
+                },
+                {
+                  "type": "paragraph",
+                  "data": {
+                    "text": "Open the Python editor, run a program, and identify its output. No Python installation is required."
+                  }
+                },
+                {
+                  "type": "header",
+                  "data": {
+                    "text": "Open the editor",
+                    "level": 2
+                  }
+                },
+                {
+                  "type": "paragraph",
+                  "data": {
+                    "text": "Open <a href=\"/dashboard/playground\" target=\"_blank\" rel=\"noopener noreferrer\">Code Playground</a> in a separate tab so you can keep this lesson open. Select Python in the editor. If the playground is unavailable on this version of Aivra, use the OneCompiler resource below."
+                  }
+                },
+                {
+                  "type": "header",
+                  "data": {
+                    "text": "Run your first program",
+                    "level": 2
+                  }
+                },
+                {
+                  "type": "paragraph",
+                  "data": {
+                    "text": "Replace the starter text in the editor with <code>print(\"Hello, Aivra!\")</code>, then select Run."
+                  }
+                },
+                {
+                  "type": "paragraph",
+                  "data": {
+                    "text": "Expected output: <code>Hello, Aivra!</code>"
+                  }
+                },
+                {
+                  "type": "header",
+                  "data": {
+                    "text": "Make it yours",
+                    "level": 2
+                  }
+                },
+                {
+                  "type": "paragraph",
+                  "data": {
+                    "text": "Change the message to <code>print(\"I am learning Python\")</code> and run it again. You should see <code>I am learning Python</code>."
+                  }
+                },
+                {
+                  "type": "header",
+                  "data": {
+                    "text": "Fix a mistake",
+                    "level": 2
+                  }
+                },
+                {
+                  "type": "paragraph",
+                  "data": {
+                    "text": "Remove the closing quotation mark and run the program. Read the error, restore the quotation mark, and run again. A successful run should display your message with no syntax error."
+                  }
+                },
+                {
+                  "type": "paragraph",
+                  "data": {
+                    "text": "Save a copy of your code before leaving the playground. Running code is practice; it does not submit an assessment."
+                  }
+                }
+              ]
+            },
+            "resources": [
+              {
+                "id": "python-editor",
+                "type": "url",
+                "title": "Python practice editor on OneCompiler",
+                "url": "https://onecompiler.com/python"
+              }
+            ]
+          }
+        },
+        {
+          "id": "python-variables",
+          "title": "Practice variables and calculations",
+          "content": {
+            "editorData": {
+              "version": "2.31.0",
+              "blocks": [
+                {
+                  "type": "header",
+                  "data": {
+                    "text": "Store and calculate",
+                    "level": 2
+                  }
+                },
+                {
+                  "type": "paragraph",
+                  "data": {
+                    "text": "In Code Playground, enter the following three lines. Keep each statement on its own line."
+                  }
+                },
+                {
+                  "type": "paragraph",
+                  "data": {
+                    "text": "<code>completed = 3</code><br><code>total = 5</code><br><code>print(completed / total * 100)</code>"
+                  }
+                },
+                {
+                  "type": "paragraph",
+                  "data": {
+                    "text": "Expected output: <code>60.0</code>"
+                  }
+                },
+                {
+                  "type": "header",
+                  "data": {
+                    "text": "Practice",
+                    "level": 2
+                  }
+                },
+                {
+                  "type": "paragraph",
+                  "data": {
+                    "text": "Change <code>completed</code> to <code>4</code>. Predict the result before you run it. Expected output: <code>80.0</code>."
+                  }
+                },
+                {
+                  "type": "header",
+                  "data": {
+                    "text": "Check your understanding",
+                    "level": 2
+                  }
+                },
+                {
+                  "type": "paragraph",
+                  "data": {
+                    "text": "The values are stored in variables. The expression divides completed lessons by total lessons, then multiplies by 100. Keep <code>total</code> greater than zero to avoid division by zero."
+                  }
+                }
+              ]
+            },
+            "resources": [
+              {
+                "id": "python-editor",
+                "type": "url",
+                "title": "Python practice editor on OneCompiler",
+                "url": "https://onecompiler.com/python"
+              }
+            ]
+          }
+        },
+        {
+          "id": "python-progress-challenge",
+          "title": "Challenge build a learning progress summary",
+          "content": {
+            "editorData": {
+              "version": "2.31.0",
+              "blocks": [
+                {
+                  "type": "paragraph",
+                  "data": {
+                    "text": "Complete the Python coding assessment below. Run examples to check the visible tests, then submit your solution for automatic Pass or Fail grading against the complete test suite. All tests must pass."
+                  }
+                }
+              ]
+            },
+            "resources": [
+              {
+                "id": "python-editor",
+                "type": "url",
+                "title": "Python practice editor on OneCompiler",
+                "url": "https://onecompiler.com/python"
+              }
+            ],
+            "codingAssessment": {
+              "language": "python",
+              "instructions": "Read completed lessons and total lessons as integers, one per line. Implement completion_percentage(completed, total), then print the returned percentage. When total is zero, return 0.0. Print no prompts or labels.",
+              "starterCode": "def completion_percentage(completed, total):\n    # TODO: calculate the percentage; handle total == 0\n    pass\n\ncompleted = int(input())\ntotal = int(input())\nprint(completion_percentage(completed, total))\n",
+              "totalScore": 100,
+              "passingScore": 100,
+              "testCases": [
+                {
+                  "id": "test-1",
+                  "name": "Test 1",
+                  "stdin": "6\n8",
+                  "expectedOutput": "75.0",
+                  "hidden": false
+                },
+                {
+                  "id": "test-2",
+                  "name": "Test 2",
+                  "stdin": "2\n8",
+                  "expectedOutput": "25.0",
+                  "hidden": false
+                },
+                {
+                  "id": "test-3",
+                  "name": "Test 3",
+                  "stdin": "0\n0",
+                  "expectedOutput": "0.0",
+                  "hidden": true
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

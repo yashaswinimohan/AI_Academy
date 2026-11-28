@@ -36,6 +36,20 @@ exports.issueCertificate = async (req, res) => {
         if (!user_email || !type || !reference_id || !title) {
              return res.status(400).json({ message: 'Missing required fields' });
         }
+        if (type === 'course') {
+            const course = await db.collection('courses').doc(reference_id).get();
+            if (!course.exists) return res.status(404).json({ message: 'Course not found' });
+            const codingChapters = (course.data().modules || []).flatMap(module => module.chapters || [])
+                .filter(chapter => chapter.content?.codingAssessment);
+            if (codingChapters.length) {
+                if (user_email !== req.user.email) return res.status(403).json({ message: 'You can only claim your own course certificate.' });
+                const attempts = await Promise.all(codingChapters.map(chapter => db.collection('courses').doc(reference_id)
+                    .collection('codingAssessments').doc(chapter.id).collection('submissions').doc(req.user.uid).get()));
+                if (attempts.some((attempt, i) => !attempt.exists || !attempt.data().passed ||
+                    attempt.data().revision !== codingChapters[i].content.codingAssessment.revision))
+                    return res.status(403).json({ message: 'Pass every coding assessment before claiming this certificate.' });
+            }
+        }
 
         // Prevent duplicates for the same user and reference
         const existsSnapshot = await db.collection('certificates')
